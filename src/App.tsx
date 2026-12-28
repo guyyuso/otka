@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppDataProvider } from './contexts/AppDataContext';
 import LoginPage from './pages/LoginPage';
@@ -17,6 +17,8 @@ import AppRequests from './pages/admin/AppRequests';
 import UserActivity from './pages/admin/UserActivity';
 import ManageAccess from './pages/admin/ManageAccess';
 import Store from './pages/Store';
+import BookmarksPage from './pages/BookmarksPage';
+import { LOGIN_ENABLED } from './config';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import SuperAdminRoute from './components/SuperAdminRoute';
@@ -28,16 +30,12 @@ function App() {
         <AppDataProvider>
           <div className="app">
             <Routes>
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login" element={LOGIN_ENABLED ? <LoginPage /> : <Navigate to="/" replace />} />
               <Route path="/register" element={<RegisterPage />} />
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <DashboardPage />
-                  </ProtectedRoute>
-                }
-              />
+              {/* Bookmarks is the home page while login is parked (see src/config.ts) */}
+              <Route path="/" element={LOGIN_ENABLED ? <ProtectedRoute><DashboardPage /></ProtectedRoute> : <BookmarksPage />} />
+              <Route path="/bookmarks" element={<BookmarksPage />} />
+              <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
               <Route
                 path="/notes"
                 element={
